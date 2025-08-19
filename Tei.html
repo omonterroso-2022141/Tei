@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TEI</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --card:#111827cc;
+      --muted:#94a3b8;
+      --text:#e5e7eb;
+      --brand:#22d3ee;
+      --brand-2:#a78bfa;
+      --ok:#34d399;
+      --danger:#fb7185;
+      --ring:#475569;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:system-ui,sans-serif; background:var(--bg); color:var(--text);
+      min-height:100vh; display:flex; flex-direction:column;
+    }
+    header{padding:16px;text-align:center}
+    h1{margin-bottom:8px}
+    .tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:16px}
+    .tabs button{
+      background:linear-gradient(135deg, var(--brand), var(--brand-2));
+      border:none;padding:10px 14px;border-radius:14px;cursor:pointer;
+      font-weight:600;color:#0b1020;box-shadow:0 4px 12px #0006;
+    }
+    .tabs button.active{box-shadow:0 0 0 2px var(--ok) inset}
+
+    .container{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:0 12px 40px}
+    .card{max-width:600px;width:100%;background:#1e293b;padding:20px;border-radius:16px;box-shadow:0 6px 16px #0008}
+    .card h2{text-align:center;margin-bottom:16px}
+    ul.tasks{list-style:none;display:grid;gap:10px}
+    .task{display:flex;gap:10px;align-items:flex-start;background:#0f172a;border:1px solid #334155;padding:10px;border-radius:12px}
+    .task input{margin-top:4px;accent-color:var(--brand)}
+    .inciso{font-weight:700}
+    .desc{font-size:14px;color:var(--text)}
+
+    .controls{display:flex;gap:8px;justify-content:center;margin:12px 0}
+    button.small{padding:6px 10px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none}
+    .secondary{background:#1f2937;color:var(--text);border:1px solid var(--ring)}
+    .danger{background:linear-gradient(135deg,var(--danger),#ef4444);color:#fff}
+
+    @media(max-width:600px){
+      .card{padding:14px}
+      .desc{font-size:13px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TEI</h1>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="container"><div id="cardContainer"></div></div>
+
+  <script>
+    const STORAGE_KEY = 'tei-checklist-v2';
+    const DATA = [
+      { name: 'Oscar', tasks: [
+        ['1.1.1 E1','Describe tu ambiente de estudio actual.'],
+        ['1.1.1 E2','Propón 3 mejoras para optimizar tu ambiente.'],
+        ['1.1.2 E1','Diseña un horario de estudio semanal.'],
+        ['1.1.2 E2','Explica ventajas de organizar el tiempo.'],
+        ['1.1.3 E1','Define qué son métodos de estudio.'],
+        ['1.1.3 E2','Compara dos métodos de estudio.'],
+        ['1.1.4 E1','Enumera tus principales distractores.'],
+        ['1.1.4 E2','Propón soluciones para cada distractor.'],
+        ['1.2.1 E1','Realiza prelectura y anota ideas clave.'],
+      ]},
+      { name: 'Daniela', tasks: [
+        ['1.2.1 E2','Mapa de ideas a partir de la prelectura.'],
+        ['1.2.2 E1','Lectura detallada y responder preguntas.'],
+        ['1.2.2 E2','Identifica idea principal y secundarias.'],
+        ['1.2.3 E1','Elabora apuntes aplicando técnica de notas.'],
+        ['1.2.3 E2','Resumen en una página desde tus notas.'],
+        ['1.2.4 E1','Subraya ideas principales en un texto.'],
+        ['1.2.4 E2','Justifica por qué subrayaste esas ideas.'],
+        ['1.2.5 E1','Esquema gráfico (llaves/cuadro/mapa).'],
+        ['1.2.5 E2','Explica cómo el esquema ayuda a comprender.'],
+      ]},
+      { name: 'Bárbara', tasks: [
+        ['1.2.6 E1','Resumen de una lectura asignada.'],
+        ['1.2.6 E2','Resumen de un video de 5–10 min.'],
+        ['1.2.7 E1','Cuestionario de autoevaluación.'],
+        ['1.2.7 E2','Cómo la autoevaluación refuerza tu aprendizaje.'],
+        ['1.3 E1','Plan de estudio semanal por materia.'],
+        ['1.3 E2','Ajusta el plan a tus hábitos reales.'],
+        ['1.4.1 E1','Esquema comparativo de dos textos.'],
+        ['1.4.1 E2','Reflexiona cuál esquema fue más útil.'],
+        ['1.4.2 E1','Resume un video de más de 10 min.'],
+      ]},
+      { name: 'Perrito', tasks: [
+        ['1.4.2 E2','Explica la utilidad del resumen (1.4.2 E1).'],
+        ['1.4.3 E1','Describe tus hábitos de estudio.'],
+        ['1.4.3 E2','Propón cambios para mejorarlos.'],
+        ['1.5.1 E1','¿Qué es rendimiento académico?'],
+        ['1.5.1 E2','Relación entre rendimiento y motivación.'],
+        ['1.5.2 E1','Factores internos: salud, ánimo, motivación.'],
+        ['1.5.2 E2','Cómo afectan esos factores tu desempeño.'],
+        ['1.5.3 E1','Condicionantes externos (familia, entorno, recursos).'],
+        ['1.5.3 E2','Formas de superar condicionantes externos.'],
+      ]},
+      { name: 'José', tasks: [
+        ['1.5.4 E1','Influencia de condicionantes sociales.'],
+        ['1.5.4 E2','Ejemplo personal de condicionante social.'],
+        ['1.5.5 E1','Fuentes confiables: libros, artículos, sitios.'],
+        ['1.5.5 E2','Clasifica en primarias y secundarias.'],
+        ['1.6.1 E1','Busca bibliografía de un tema académico.'],
+        ['1.6.1 E2','Lista bibliográfica con formato académico.'],
+        ['1.6.2 E1','Cómo usar la bibliografía en trabajos.'],
+        ['1.6.2 E2','Ejemplo práctico en un ensayo.'],
+        ['1.6.3 E1','Conclusión general sobre uso de bibliografía.'],
+        ['1.6.3 E2','Reflexión sobre importancia de fuentes confiables.'],
+      ]},
+    ];
+
+    const state = loadState();
+    function loadState(){
+      try{ return JSON.parse(localStorage.getItem(STORAGE_KEY))||{}; }catch{return {}};
+    }
+    function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    const tabs = document.getElementById('tabs');
+    const container = document.getElementById('cardContainer');
+
+    function renderTabs(){
+      tabs.innerHTML='';
+      DATA.forEach((p,i)=>{
+        const btn=document.createElement('button');
+        btn.textContent=p.name;
+        btn.onclick=()=>showPerson(p.name);
+        btn.className=(i===0?'active':'');
+        tabs.appendChild(btn);
+      });
+      showPerson(DATA[0].name);
+    }
+
+    function showPerson(name){
+      Array.from(tabs.children).forEach(b=> b.classList.toggle('active', b.textContent===name));
+      const person=DATA.find(x=>x.name===name);
+      if(!person)return;
+      container.innerHTML='';
+      const card=document.createElement('div'); card.className='card';
+      card.innerHTML=`<h2>${person.name}</h2><ul class="tasks"></ul>`;
+      container.appendChild(card);
+      const list=card.querySelector('ul');
+      person.tasks.forEach(([inc,desc])=>{
+        const li=document.createElement('li'); li.className='task';
+        const checked=!!(state[person.name]?.[inc]);
+        li.innerHTML=`<input type="checkbox" id="${inc}" ${checked?'checked':''}><label for="${inc}"><div class="inciso">${inc}</div><div class="desc">${desc}</div></label>`;
+        list.appendChild(li);
+        li.querySelector('input').addEventListener('change',e=>{
+          state[person.name]=state[person.name]||{};
+          state[person.name][inc]=e.target.checked;
+          saveState();
+        });
+      });
+      const ctr=document.createElement('div');ctr.className='controls';
+      ctr.innerHTML=`<button class="small" onclick="markAll('${person.name}')">Marcar todos</button><button class="small secondary" onclick="unmarkAll('${person.name}')">Desmarcar</button><button class="small danger" onclick="resetPerson('${person.name}')">Reiniciar</button>`;
+      card.appendChild(ctr);
+    }
+
+    window.markAll=(n)=>{const p=DATA.find(x=>x.name===n);if(!p)return;state[n]={};p.tasks.forEach(([i])=>state[n][i]=true);saveState();showPerson(n);};
+    window.unmarkAll=(n)=>{state[n]={};saveState();showPerson(n)};
+    window.resetPerson=(n)=>{if(confirm('¿Reiniciar progreso de '+n+'?')){delete state[n];saveState();showPerson(n)}};
+
+    renderTabs();
+  </script>
+</body>
+</html>
